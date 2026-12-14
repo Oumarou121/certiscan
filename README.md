@@ -1,4 +1,4 @@
-# Attendance Document AI
+# CertiScan — Attendance Document AI
 
 An end-to-end form-understanding pipeline for the document workflow behind training attendance and certificate issuance. A learned OCR model detects and reads text, LayoutLMv3 predicts the form entity (question, answer, header, or other) using text, image, and page position, and a key-value linker maps attendance labels to a reviewable JSON record.
 
