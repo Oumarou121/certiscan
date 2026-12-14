@@ -1,5 +1,12 @@
 fastapi>=0.115,<1
 uvicorn[standard]>=0.34,<1
 python-multipart>=0.0.20,<1
-pytesseract>=0.3.13,<1
 Pillow>=11,<13
+rapidocr_onnxruntime>=1.4,<2
+torch>=2.10
+torchvision>=0.29
+transformers>=5,<6
+datasets>=5,<6
+accelerate>=1.2,<2
+seqeval>=1.2,<2
+timm>=1.0,<2
