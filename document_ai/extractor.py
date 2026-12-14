@@ -83,12 +83,22 @@ def predict_entities(
     with torch.inference_mode():
         probabilities = model(**batch).logits.softmax(dim=-1)[0]
 
-    word_ids = processor.tokenizer(
-        [word.text for word in words],
-        is_split_into_words=True,
-        truncation=True,
-        max_length=512,
-    ).word_ids()
+    # The installed LayoutLMv3 tokenizer is the slow tokenizer and does not
+    # expose BatchEncoding.word_ids(). Recreate the same alignment from its
+    # per-word BPE pieces; the first subword is the trained word-level label.
+    pieces_by_word = [processor.tokenizer.tokenize(word.text) for word in words]
+    content_word_ids = [
+        word_index
+        for word_index, pieces in enumerate(pieces_by_word)
+        for _ in pieces
+    ]
+    sequence_length = int(batch["input_ids"].shape[1])
+    word_ids: list[int | None] = [None, *content_word_ids[: max(sequence_length - 2, 0)], None]
+    if len(word_ids) != sequence_length:
+        raise ValueError(
+            f"Tokenizer alignment mismatch: {len(word_ids)} word positions for "
+            f"{sequence_length} model tokens"
+        )
     entities: list[dict[str, Any]] = []
     seen: set[int] = set()
     for token_index, word_index in enumerate(word_ids):
